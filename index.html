@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Podpis nasadenia EVAA</title>
+  <script src="https://unpkg.com/@tonconnect/ui@2.0.11/dist/tonconnect-ui.min.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 24px; line-height: 1.45; color: #111; }
+    button { font-size: 18px; padding: 12px 16px; margin-top: 12px; }
+    code { word-break: break-all; }
+    #status { margin-top: 16px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Nasadenie highload peňaženky</h1>
+  <p>Podpisuje sa z hlavnej peňaženky <code>UQA_TtrfVDBciAkZFFEeflzRKDnKJIWpWV6Xwf_MoizIhcfq</code>.</p>
+  <p>1. Nasadenie highload peňaženky <code>EQAoRkUnfIX3mdirKe5KGetDfnsiYhbQHZo-C9a0ok2967So</code> sumou 0,5 TON.</p>
+  <p>2. Odoslanie 0,01 TON na <code>UQCsg2ebW92NaprS7djOHqDn0yytfKPd1ZnyN-t6TartT5VP</code>.</p>
+  <div id="ton-connect"></div>
+  <button id="sign">Podpísať</button>
+  <div id="status"></div>
+  <script>
+    const MAIN = "UQA_TtrfVDBciAkZFFEeflzRKDnKJIWpWV6Xwf_MoizIhcfq";
+    const ui = new TON_CONNECT_UI.TonConnectUI({
+      manifestUrl: "https://aneviem441-lab.github.io/evaa-sign/tonconnect-manifest.json",
+      buttonRootId: "ton-connect"
+    });
+    const status = document.getElementById("status");
+    function sameWallet(addr) {
+      return String(addr || "").replace(/-/g, "+").replace(/_/g, "/");
+    }
+    document.getElementById("sign").onclick = async () => {
+      try {
+        if (!ui.connected) {
+          await ui.openModal();
+          status.textContent = "Pripoj hlavnú peňaženku a potom znova ťukni Podpísať.";
+          return;
+        }
+        const connected = ui.account && ui.account.address;
+        status.textContent = "Pripojená adresa: " + connected;
+        const tx = {
+          validUntil: Math.floor(Date.now() / 1000) + 600,
+          network: "-239",
+          messages: [
+            {
+              address: "EQAoRkUnfIX3mdirKe5KGetDfnsiYhbQHZo-C9a0ok2967So",
+              amount: "500000000",
+              stateInit: "te6cckECCwEAARkAAgE0AgEAWSmpoxcAAAAAAAAAAKNweD8zsnHGdCssX+QsnVo90MgZlguvlIiK0AKCqwPVQAEU/wD0pBP0vPLICwMCASAGBAHq8oMI1xgg0x/TP/gjqh9TILnyY+1E0NMf0z/T//QE0VNggED0Dm+hMfJgUXO68qIH+QFUEIf5EPKjAvQE0fgAf44WIYAQ9HhvpSCYAtMH1DAB+wCRMuIBs+ZbgyWhyEA0gED0Q4rmMQHIyx8Tyz/L//QAye1UBQA0IIBA9JZvpWwSIJQwUwO53iCTMzYBkmwh4rMCAUgKBwIBIAkIAEG+X5dqJoaY+Y6Z/p/5j6AmipEEAgegc30JjJLb/JXdHxQAF72c52omhpr5jrhf/AAE0DCYvrT9"
+            },
+            {
+              address: "UQCsg2ebW92NaprS7djOHqDn0yytfKPd1ZnyN-t6TartT5VP",
+              amount: "10000000"
+            }
+          ]
+        };
+        const result = await ui.sendTransaction(tx);
+        status.textContent = "Podpísané. " + JSON.stringify(result);
+      } catch (e) {
+        status.textContent = "Nepodpísané: " + (e && e.message ? e.message : e);
+      }
+    };
+  </script>
+</body>
+</html>
